@@ -70,13 +70,16 @@ class TodoForm(forms.ModelForm):
         """
         Override save to handle completion status changes.
         """
+        # Store original completion status before super().save() modifies it
+        was_completed = self.instance.is_completed if self.instance.pk else False
+        
         instance = super().save(commit=False)
         
         # If marking as completed and it wasn't completed before
-        if instance.is_completed and not self.instance.is_completed:
+        if instance.is_completed and not was_completed:
             instance.completed_at = timezone.now()
         # If marking as incomplete and it was completed before
-        elif not instance.is_completed and self.instance.is_completed:
+        elif not instance.is_completed and was_completed:
             instance.completed_at = None
         
         if commit:
