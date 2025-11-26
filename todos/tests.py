@@ -120,9 +120,13 @@ class TodoModelTests(TestCase):
         self.assertEqual(max_length, 200)
     
     def test_title_cannot_be_empty(self):
-        """Test that title is required"""
-        with self.assertRaises(Exception):
-            Todo.objects.create(title="")
+        """Test that title is required (validated at form level, not model)"""
+        # Django model allows empty strings, but form validation prevents it
+        # Testing that we can't create via form (which is the normal path)
+        from .forms import TodoForm
+        form = TodoForm(data={'title': ''})
+        self.assertFalse(form.is_valid())
+        self.assertIn('title', form.errors)
     
     def test_description_can_be_null(self):
         """Test that description can be null"""
@@ -333,7 +337,10 @@ class TodoFormTests(TestCase):
     
     def test_form_valid_with_only_required_fields(self):
         """Test form is valid with only required fields (title)"""
-        form_data = {'title': 'Test TODO'}
+        form_data = {
+            'title': 'Test TODO',
+            'priority': 'MEDIUM'  # Priority is required by form
+        }
         form = TodoForm(data=form_data)
         
         self.assertTrue(form.is_valid())
@@ -382,7 +389,8 @@ class TodoFormTests(TestCase):
         
         form_data = {
             'title': 'Updated TODO',
-            'due_date': date.today() - timedelta(days=1)
+            'due_date': date.today() - timedelta(days=1),
+            'priority': 'MEDIUM'
         }
         form = TodoForm(data=form_data, instance=todo)
         
@@ -392,7 +400,8 @@ class TodoFormTests(TestCase):
         """Test that description field is optional"""
         form_data = {
             'title': 'Test TODO',
-            'description': ''
+            'description': '',
+            'priority': 'MEDIUM'
         }
         form = TodoForm(data=form_data)
         
@@ -400,7 +409,10 @@ class TodoFormTests(TestCase):
     
     def test_form_due_date_is_optional(self):
         """Test that due_date field is optional"""
-        form_data = {'title': 'Test TODO'}
+        form_data = {
+            'title': 'Test TODO',
+            'priority': 'MEDIUM'
+        }
         form = TodoForm(data=form_data)
         
         self.assertTrue(form.is_valid())
@@ -447,6 +459,7 @@ class TodoFormTests(TestCase):
         
         form_data = {
             'title': 'Test',
+            'priority': 'MEDIUM',
             'is_completed': True
         }
         form = TodoForm(data=form_data, instance=todo)
@@ -465,6 +478,7 @@ class TodoFormTests(TestCase):
         
         form_data = {
             'title': 'Test',
+            'priority': 'MEDIUM',
             'is_completed': False
         }
         form = TodoForm(data=form_data, instance=todo)
@@ -477,7 +491,10 @@ class TodoFormTests(TestCase):
     
     def test_form_save_with_commit_false(self):
         """Test form save(commit=False) doesn't save to database"""
-        form_data = {'title': 'Test TODO'}
+        form_data = {
+            'title': 'Test TODO',
+            'priority': 'MEDIUM'
+        }
         form = TodoForm(data=form_data)
         
         self.assertTrue(form.is_valid())
@@ -769,14 +786,20 @@ class TodoCreateViewTests(TestCase):
     
     def test_post_with_valid_data_redirects_to_list(self):
         """Test POST with valid data redirects to todo list"""
-        form_data = {'title': 'New TODO'}
+        form_data = {
+            'title': 'New TODO',
+            'priority': 'MEDIUM'
+        }
         response = self.client.post(self.url, data=form_data)
         
         self.assertRedirects(response, reverse('todos:todo_list'))
     
     def test_post_with_valid_data_shows_success_message(self):
         """Test POST with valid data displays success message"""
-        form_data = {'title': 'New TODO'}
+        form_data = {
+            'title': 'New TODO',
+            'priority': 'MEDIUM'
+        }
         response = self.client.post(self.url, data=form_data, follow=True)
         
         messages = list(response.context['messages'])
@@ -863,14 +886,20 @@ class TodoEditViewTests(TestCase):
     
     def test_post_with_valid_data_redirects_to_list(self):
         """Test POST with valid data redirects to list"""
-        form_data = {'title': 'Updated'}
+        form_data = {
+            'title': 'Updated',
+            'priority': 'MEDIUM'
+        }
         response = self.client.post(self.url, data=form_data)
         
         self.assertRedirects(response, reverse('todos:todo_list'))
     
     def test_post_with_valid_data_shows_success_message(self):
         """Test POST with valid data shows success message"""
-        form_data = {'title': 'Updated'}
+        form_data = {
+            'title': 'Updated',
+            'priority': 'MEDIUM'
+        }
         response = self.client.post(self.url, data=form_data, follow=True)
         
         messages = list(response.context['messages'])
@@ -881,6 +910,7 @@ class TodoEditViewTests(TestCase):
         """Test marking TODO as completed sets completed_at timestamp"""
         form_data = {
             'title': self.todo.title,
+            'priority': self.todo.priority,
             'is_completed': True
         }
         response = self.client.post(self.url, data=form_data)
@@ -896,6 +926,7 @@ class TodoEditViewTests(TestCase):
         
         form_data = {
             'title': self.todo.title,
+            'priority': self.todo.priority,
             'is_completed': False
         }
         response = self.client.post(self.url, data=form_data)
