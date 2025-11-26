@@ -70,8 +70,12 @@ class TodoForm(forms.ModelForm):
         """
         Override save to handle completion status changes.
         """
-        # Store original completion status before super().save() modifies it
-        was_completed = self.instance.is_completed if self.instance.pk else False
+        # Get original completion status from database if editing existing TODO
+        if self.instance.pk:
+            original_todo = Todo.objects.get(pk=self.instance.pk)
+            was_completed = original_todo.is_completed
+        else:
+            was_completed = False
         
         instance = super().save(commit=False)
         
