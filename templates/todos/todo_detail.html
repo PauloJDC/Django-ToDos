@@ -1,0 +1,489 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ todo.title }} - TODO App{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detail-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    
+    .todo-header-detail {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    .todo-header-detail h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        word-wrap: break-word;
+    }
+    
+    .todo-header-detail.completed h1 {
+        text-decoration: line-through;
+        opacity: 0.8;
+    }
+    
+    .header-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .header-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.95rem;
+    }
+    
+    .header-meta-item i {
+        font-size: 1.2rem;
+    }
+    
+    .detail-section {
+        background: white;
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        border: 2px solid #e2e8f0;
+    }
+    
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .section-title i {
+        color: #6366f1;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .info-label {
+        font-size: 0.875rem;
+        color: #64748b;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .info-value {
+        font-size: 1.1rem;
+        color: #1e293b;
+        font-weight: 600;
+    }
+    
+    .description-text {
+        line-height: 1.8;
+        color: #334155;
+        font-size: 1.05rem;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+    
+    .priority-badge-large {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .priority-badge-large.HIGH {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+    
+    .priority-badge-large.MEDIUM {
+        background: #fef3c7;
+        color: #d97706;
+    }
+    
+    .priority-badge-large.LOW {
+        background: #dbeafe;
+        color: #2563eb;
+    }
+    
+    .status-indicator {
+        padding: 0.75rem 1.25rem;
+        border-radius: 8px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1rem;
+    }
+    
+    .status-indicator.completed {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .status-indicator.overdue {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    .status-indicator.pending {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .action-buttons .btn {
+        flex: 1;
+        min-width: 150px;
+    }
+    
+    .timeline-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: #f8fafc;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+    }
+    
+    .timeline-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #6366f1;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    
+    .timeline-content {
+        flex: 1;
+    }
+    
+    .timeline-title {
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 0.25rem;
+    }
+    
+    .timeline-date {
+        font-size: 0.875rem;
+        color: #64748b;
+    }
+    
+    .alert-overdue {
+        background: #fef2f2;
+        border: 2px solid #fca5a5;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .alert-overdue i {
+        font-size: 2rem;
+        color: #dc2626;
+    }
+    
+    .alert-overdue-content h4 {
+        color: #991b1b;
+        margin-bottom: 0.5rem;
+    }
+    
+    .alert-overdue-content p {
+        color: #7f1d1d;
+        margin: 0;
+    }
+    
+    @media (max-width: 768px) {
+        .todo-header-detail {
+            padding: 1.5rem;
+        }
+        
+        .todo-header-detail h1 {
+            font-size: 1.5rem;
+        }
+        
+        .detail-section {
+            padding: 1.5rem;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .action-buttons .btn {
+            width: 100%;
+        }
+        
+        .header-meta {
+            flex-direction: column;
+            gap: 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'todos:todo_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to List
+        </a>
+    </div>
+    
+    <!-- Overdue Alert -->
+    {% if todo.is_overdue %}
+    <div class="alert-overdue">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <div class="alert-overdue-content">
+            <h4>This TODO is Overdue!</h4>
+            <p>The due date was {{ todo.due_date|date:"F d, Y" }} ({{ todo.due_date|timesince }} ago)</p>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- TODO Header -->
+    <div class="todo-header-detail {% if todo.is_completed %}completed{% endif %}">
+        <h1>{{ todo.title }}</h1>
+        
+        <div class="header-meta">
+            <div class="header-meta-item">
+                <i class="bi bi-flag-fill"></i>
+                <span>Priority: {{ todo.get_priority_display }}</span>
+            </div>
+            
+            {% if todo.due_date %}
+            <div class="header-meta-item">
+                <i class="bi bi-calendar-event"></i>
+                <span>Due: {{ todo.due_date|date:"F d, Y" }}</span>
+            </div>
+            {% endif %}
+            
+            <div class="header-meta-item">
+                <i class="bi bi-clock-history"></i>
+                <span>Created: {{ todo.created_at|date:"F d, Y" }} ({{ todo.created_at|timesince }} ago)</span>
+            </div>
+            
+            {% if todo.is_completed and todo.completed_at %}
+            <div class="header-meta-item">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Completed: {{ todo.completed_at|date:"F d, Y" }}</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Description Section -->
+    {% if todo.description %}
+    <div class="detail-section">
+        <h2 class="section-title">
+            <i class="bi bi-text-paragraph"></i>
+            Description
+        </h2>
+        <p class="description-text">{{ todo.description }}</p>
+    </div>
+    {% endif %}
+    
+    <!-- Details Section -->
+    <div class="detail-section">
+        <h2 class="section-title">
+            <i class="bi bi-info-circle"></i>
+            Details
+        </h2>
+        
+        <div class="info-grid">
+            <div class="info-item">
+                <span class="info-label">Status</span>
+                <div class="info-value">
+                    {% if todo.is_completed %}
+                        <span class="status-indicator completed">
+                            <i class="bi bi-check-circle-fill"></i> Completed
+                        </span>
+                    {% elif todo.is_overdue %}
+                        <span class="status-indicator overdue">
+                            <i class="bi bi-exclamation-triangle-fill"></i> Overdue
+                        </span>
+                    {% else %}
+                        <span class="status-indicator pending">
+                            <i class="bi bi-clock"></i> Pending
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="info-item">
+                <span class="info-label">Priority Level</span>
+                <div class="info-value">
+                    <span class="priority-badge-large {{ todo.priority }}">
+                        <i class="bi bi-flag-fill"></i>
+                        {{ todo.get_priority_display }}
+                    </span>
+                </div>
+            </div>
+            
+            {% if todo.due_date %}
+            <div class="info-item">
+                <span class="info-label">Due Date</span>
+                <div class="info-value">
+                    <i class="bi bi-calendar-event text-primary"></i>
+                    {{ todo.due_date|date:"F d, Y" }}
+                    <br>
+                    <small class="text-muted">
+                        {% if todo.is_overdue %}
+                            {{ todo.due_date|timesince }} overdue
+                        {% elif not todo.is_completed %}
+                            {{ todo.due_date|timeuntil }} remaining
+                        {% endif %}
+                    </small>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="info-item">
+                <span class="info-label">Last Updated</span>
+                <div class="info-value">
+                    <i class="bi bi-arrow-clockwise text-info"></i>
+                    {{ todo.updated_at|date:"F d, Y" }}
+                    <br>
+                    <small class="text-muted">{{ todo.updated_at|timesince }} ago</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Timeline Section -->
+    <div class="detail-section">
+        <h2 class="section-title">
+            <i class="bi bi-clock-history"></i>
+            Timeline
+        </h2>
+        
+        <div class="timeline-item">
+            <div class="timeline-icon">
+                <i class="bi bi-plus-circle"></i>
+            </div>
+            <div class="timeline-content">
+                <div class="timeline-title">TODO Created</div>
+                <div class="timeline-date">
+                    {{ todo.created_at|date:"F d, Y \a\t g:i A" }}
+                </div>
+            </div>
+        </div>
+        
+        {% if todo.updated_at != todo.created_at %}
+        <div class="timeline-item">
+            <div class="timeline-icon" style="background: #f59e0b;">
+                <i class="bi bi-pencil"></i>
+            </div>
+            <div class="timeline-content">
+                <div class="timeline-title">TODO Updated</div>
+                <div class="timeline-date">
+                    {{ todo.updated_at|date:"F d, Y \a\t g:i A" }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if todo.is_completed and todo.completed_at %}
+        <div class="timeline-item">
+            <div class="timeline-icon" style="background: #10b981;">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="timeline-content">
+                <div class="timeline-title">TODO Completed</div>
+                <div class="timeline-date">
+                    {{ todo.completed_at|date:"F d, Y \a\t g:i A" }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Actions Section -->
+    <div class="detail-section">
+        <h2 class="section-title">
+            <i class="bi bi-lightning-charge"></i>
+            Actions
+        </h2>
+        
+        <div class="action-buttons">
+            <form method="post" action="{% url 'todos:todo_toggle' todo.pk %}" style="flex: 1; min-width: 150px;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-{% if todo.is_completed %}warning{% else %}success{% endif %} w-100">
+                    <i class="bi bi-{% if todo.is_completed %}arrow-counterclockwise{% else %}check-circle{% endif %}"></i>
+                    {% if todo.is_completed %}Mark as Incomplete{% else %}Mark as Complete{% endif %}
+                </button>
+            </form>
+            
+            <a href="{% url 'todos:todo_edit' todo.pk %}" class="btn btn-primary">
+                <i class="bi bi-pencil"></i> Edit TODO
+            </a>
+            
+            <a href="{% url 'todos:todo_delete' todo.pk %}" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Delete TODO
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Smooth animations on load
+    document.addEventListener('DOMContentLoaded', function() {
+        const sections = document.querySelectorAll('.detail-section');
+        sections.forEach((section, index) => {
+            setTimeout(() => {
+                section.style.opacity = '0';
+                section.style.transform = 'translateY(20px)';
+                section.style.transition = 'all 0.5s ease';
+                
+                setTimeout(() => {
+                    section.style.opacity = '1';
+                    section.style.transform = 'translateY(0)';
+                }, 50);
+            }, index * 100);
+        });
+    });
+</script>
+{% endblock %}
+

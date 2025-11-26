@@ -1,0 +1,360 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete TODO - {{ todo.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .delete-container {
+        max-width: 700px;
+        margin: 0 auto;
+    }
+    
+    .delete-warning {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        border-radius: 16px;
+        padding: 2rem;
+        text-align: center;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 20px rgba(239, 68, 68, 0.3);
+    }
+    
+    .delete-warning i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        animation: shake 0.5s ease-in-out;
+    }
+    
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-10px); }
+        75% { transform: translateX(10px); }
+    }
+    
+    .delete-warning h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .delete-warning p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+        margin: 0;
+    }
+    
+    .todo-preview {
+        background: white;
+        border: 3px solid #fee2e2;
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .preview-title {
+        font-size: 0.875rem;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 1rem;
+    }
+    
+    .todo-title-preview {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 1rem;
+        word-wrap: break-word;
+    }
+    
+    .todo-description-preview {
+        color: #64748b;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        background: #f8fafc;
+        border-radius: 8px;
+    }
+    
+    .preview-meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        padding-top: 1rem;
+        border-top: 2px solid #e2e8f0;
+    }
+    
+    .preview-meta-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+    
+    .meta-label {
+        font-size: 0.75rem;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .meta-value {
+        font-weight: 600;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .warning-message {
+        background: #fef2f2;
+        border-left: 4px solid #dc2626;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .warning-message h3 {
+        color: #991b1b;
+        font-size: 1.1rem;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .warning-message ul {
+        margin: 0;
+        padding-left: 1.5rem;
+        color: #7f1d1d;
+    }
+    
+    .warning-message li {
+        margin-bottom: 0.5rem;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+    
+    .action-buttons form {
+        flex: 1;
+    }
+    
+    .action-buttons .btn {
+        width: 100%;
+        padding: 1rem;
+        font-size: 1.05rem;
+        font-weight: 600;
+    }
+    
+    .btn-delete-confirm {
+        background: #dc2626;
+        color: white;
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-delete-confirm:hover {
+        background: #991b1b;
+        transform: scale(1.02);
+        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+    }
+    
+    .btn-cancel {
+        background: #f1f5f9;
+        color: #334155;
+        border: 2px solid #cbd5e1;
+    }
+    
+    .btn-cancel:hover {
+        background: #e2e8f0;
+        border-color: #94a3b8;
+    }
+    
+    @media (max-width: 768px) {
+        .delete-warning {
+            padding: 1.5rem;
+        }
+        
+        .delete-warning h1 {
+            font-size: 1.5rem;
+        }
+        
+        .delete-warning i {
+            font-size: 3rem;
+        }
+        
+        .todo-preview {
+            padding: 1.5rem;
+        }
+        
+        .action-buttons {
+            flex-direction: column-reverse;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="delete-container">
+    <!-- Warning Header -->
+    <div class="delete-warning">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <h1>Delete TODO?</h1>
+        <p>This action cannot be undone</p>
+    </div>
+    
+    <!-- TODO Preview -->
+    <div class="todo-preview">
+        <div class="preview-title">
+            <i class="bi bi-file-earmark-text"></i> You are about to delete:
+        </div>
+        
+        <h2 class="todo-title-preview">{{ todo.title }}</h2>
+        
+        {% if todo.description %}
+        <div class="todo-description-preview">
+            {{ todo.description|truncatewords:50 }}
+        </div>
+        {% endif %}
+        
+        <div class="preview-meta">
+            <div class="preview-meta-item">
+                <span class="meta-label">Priority</span>
+                <span class="meta-value">
+                    <i class="bi bi-flag-fill text-{% if todo.priority == 'HIGH' %}danger{% elif todo.priority == 'MEDIUM' %}warning{% else %}info{% endif %}"></i>
+                    {{ todo.get_priority_display }}
+                </span>
+            </div>
+            
+            <div class="preview-meta-item">
+                <span class="meta-label">Status</span>
+                <span class="meta-value">
+                    {% if todo.is_completed %}
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        Completed
+                    {% else %}
+                        <i class="bi bi-clock text-primary"></i>
+                        Pending
+                    {% endif %}
+                </span>
+            </div>
+            
+            {% if todo.due_date %}
+            <div class="preview-meta-item">
+                <span class="meta-label">Due Date</span>
+                <span class="meta-value">
+                    <i class="bi bi-calendar-event text-primary"></i>
+                    {{ todo.due_date|date:"M d, Y" }}
+                </span>
+            </div>
+            {% endif %}
+            
+            <div class="preview-meta-item">
+                <span class="meta-label">Created</span>
+                <span class="meta-value">
+                    <i class="bi bi-clock-history text-secondary"></i>
+                    {{ todo.created_at|timesince }} ago
+                </span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Warning Message -->
+    <div class="warning-message">
+        <h3>
+            <i class="bi bi-info-circle-fill"></i>
+            Important Information
+        </h3>
+        <ul>
+            <li>This TODO will be <strong>permanently deleted</strong></li>
+            <li>All associated data will be removed</li>
+            <li>This action <strong>cannot be reversed</strong></li>
+            <li>Consider archiving instead of deleting if you might need this later</li>
+        </ul>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <a href="{% url 'todos:todo_list' %}" class="btn btn-cancel">
+            <i class="bi bi-x-circle"></i> Cancel & Go Back
+        </a>
+        
+        <form method="post" id="deleteForm">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-delete-confirm" id="deleteBtn">
+                <i class="bi bi-trash-fill"></i> Yes, Delete This TODO
+            </button>
+        </form>
+    </div>
+    
+    <!-- Alternative Actions -->
+    <div class="text-center mt-4">
+        <p class="text-muted mb-3">
+            <i class="bi bi-lightbulb"></i> Not sure about deleting?
+        </p>
+        <div class="d-flex gap-2 justify-content-center flex-wrap">
+            <a href="{% url 'todos:todo_edit' todo.pk %}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-pencil"></i> Edit Instead
+            </a>
+            <a href="{% url 'todos:todo_detail' todo.pk %}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-eye"></i> View Details
+            </a>
+            {% if not todo.is_completed %}
+            <form method="post" action="{% url 'todos:todo_toggle' todo.pk %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-success">
+                    <i class="bi bi-check-circle"></i> Mark Complete
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Confirm deletion
+    const deleteForm = document.getElementById('deleteForm');
+    const deleteBtn = document.getElementById('deleteBtn');
+    
+    deleteForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Double confirmation
+        const confirmDelete = confirm('⚠️ Are you absolutely sure?\n\nThis TODO will be permanently deleted and cannot be recovered.\n\nClick OK to delete, or Cancel to go back.');
+        
+        if (confirmDelete) {
+            // Show loading state
+            deleteBtn.disabled = true;
+            deleteBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Deleting...';
+            
+            // Submit the form
+            deleteForm.submit();
+        }
+    });
+    
+    // Keyboard shortcut: ESC to cancel
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            window.location.href = "{% url 'todos:todo_list' %}";
+        }
+    });
+    
+    // Add visual feedback
+    deleteBtn.addEventListener('mouseenter', function() {
+        this.innerHTML = '<i class="bi bi-exclamation-triangle-fill"></i> Click to Confirm Delete';
+    });
+    
+    deleteBtn.addEventListener('mouseleave', function() {
+        if (!this.disabled) {
+            this.innerHTML = '<i class="bi bi-trash-fill"></i> Yes, Delete This TODO';
+        }
+    });
+</script>
+{% endblock %}
+

@@ -1,0 +1,486 @@
+{% extends 'base.html' %}
+
+{% block title %}My TODOs - TODO App{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Statistics Cards */
+    .stats-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-item {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+    
+    .stat-item:hover {
+        background: rgba(255, 255, 255, 0.25);
+        transform: scale(1.05);
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        display: block;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    /* Filter Bar */
+    .filter-bar {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .filter-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: end;
+    }
+    
+    .filter-group > div {
+        flex: 1;
+        min-width: 200px;
+    }
+    
+    /* TODO Cards */
+    .todo-card {
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .todo-card:hover {
+        border-color: #6366f1;
+        box-shadow: 0 8px 20px rgba(99, 102, 241, 0.15);
+        transform: translateX(5px);
+    }
+    
+    .todo-card.completed {
+        background: #f0fdf4;
+        border-color: #86efac;
+    }
+    
+    .todo-card.overdue {
+        background: #fef2f2;
+        border-color: #fca5a5;
+    }
+    
+    .todo-card::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 5px;
+        background: #6366f1;
+    }
+    
+    .todo-card.completed::before {
+        background: #10b981;
+    }
+    
+    .todo-card.overdue::before {
+        background: #ef4444;
+    }
+    
+    .todo-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 1rem;
+    }
+    
+    .todo-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 0.5rem;
+        flex: 1;
+    }
+    
+    .todo-card.completed .todo-title {
+        text-decoration: line-through;
+        color: #64748b;
+    }
+    
+    .todo-description {
+        color: #64748b;
+        margin-bottom: 1rem;
+        line-height: 1.6;
+    }
+    
+    .todo-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: center;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+    }
+    
+    .todo-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    /* Badges */
+    .priority-badge {
+        padding: 0.375rem 0.75rem;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .priority-badge.high {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+    
+    .priority-badge.medium {
+        background: #fef3c7;
+        color: #d97706;
+    }
+    
+    .priority-badge.low {
+        background: #dbeafe;
+        color: #2563eb;
+    }
+    
+    .status-badge {
+        padding: 0.375rem 0.75rem;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    
+    .status-badge.completed {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .status-badge.pending {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+    
+    .status-badge.overdue {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    /* Actions */
+    .todo-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .btn-sm {
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+    }
+    
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+    
+    .empty-state i {
+        font-size: 5rem;
+        color: #cbd5e1;
+        margin-bottom: 1rem;
+    }
+    
+    .empty-state h3 {
+        color: #64748b;
+        margin-bottom: 1rem;
+    }
+    
+    /* Checkbox Toggle */
+    .todo-checkbox {
+        width: 24px;
+        height: 24px;
+        cursor: pointer;
+        accent-color: #10b981;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .filter-group {
+            flex-direction: column;
+        }
+        
+        .filter-group > div {
+            width: 100%;
+        }
+        
+        .todo-header {
+            flex-direction: column;
+        }
+        
+        .todo-actions {
+            width: 100%;
+        }
+        
+        .btn-sm {
+            flex: 1;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <!-- Page Header -->
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+            <h1><i class="bi bi-list-task"></i> My TODOs</h1>
+            <p>Organize and track your tasks efficiently</p>
+        </div>
+        <a href="{% url 'todos:todo_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> New TODO
+        </a>
+    </div>
+    
+    <!-- Statistics -->
+    <div class="stats-card">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="stat-number">{{ stats.total }}</span>
+                <span class="stat-label">Total</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ stats.pending }}</span>
+                <span class="stat-label">Pending</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ stats.completed }}</span>
+                <span class="stat-label">Completed</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ stats.overdue }}</span>
+                <span class="stat-label">Overdue</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <form method="get" action="{% url 'todos:todo_list' %}" id="filterForm">
+            <div class="filter-group">
+                <div>
+                    <label for="status" class="form-label fw-semibold">Status</label>
+                    <select name="status" id="status" class="form-select" onchange="this.form.submit()">
+                        <option value="all" {% if filter_status == 'all' %}selected{% endif %}>All Status</option>
+                        <option value="pending" {% if filter_status == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="completed" {% if filter_status == 'completed' %}selected{% endif %}>Completed</option>
+                        <option value="overdue" {% if filter_status == 'overdue' %}selected{% endif %}>Overdue</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="priority" class="form-label fw-semibold">Priority</label>
+                    <select name="priority" id="priority" class="form-select" onchange="this.form.submit()">
+                        <option value="all" {% if filter_priority == 'all' %}selected{% endif %}>All Priorities</option>
+                        <option value="high" {% if filter_priority == 'high' %}selected{% endif %}>High</option>
+                        <option value="medium" {% if filter_priority == 'medium' %}selected{% endif %}>Medium</option>
+                        <option value="low" {% if filter_priority == 'low' %}selected{% endif %}>Low</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="sort" class="form-label fw-semibold">Sort By</label>
+                    <select name="sort" id="sort" class="form-select" onchange="this.form.submit()">
+                        <option value="-created_at" {% if sort_by == '-created_at' %}selected{% endif %}>Newest First</option>
+                        <option value="created_at" {% if sort_by == 'created_at' %}selected{% endif %}>Oldest First</option>
+                        <option value="due_date" {% if sort_by == 'due_date' %}selected{% endif %}>Due Date (Earliest)</option>
+                        <option value="-due_date" {% if sort_by == '-due_date' %}selected{% endif %}>Due Date (Latest)</option>
+                        <option value="-priority" {% if sort_by == '-priority' %}selected{% endif %}>Priority (High to Low)</option>
+                        <option value="title" {% if sort_by == 'title' %}selected{% endif %}>Title (A-Z)</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="search" class="form-label fw-semibold">Search</label>
+                    <div class="input-group">
+                        <input type="text" name="search" id="search" class="form-control" 
+                               placeholder="Search TODOs..." value="{{ search_query }}">
+                        <button class="btn btn-outline-primary" type="submit">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            {% if filter_status != 'all' or filter_priority != 'all' or search_query %}
+            <div class="mt-3">
+                <a href="{% url 'todos:todo_list' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-x-circle"></i> Clear Filters
+                </a>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+    
+    <!-- TODO List -->
+    {% if todos %}
+        <div class="todos-list">
+            {% for todo in todos %}
+            <div class="todo-card {% if todo.is_completed %}completed{% elif todo.is_overdue %}overdue{% endif %}">
+                <div class="todo-header">
+                    <div class="flex-grow-1">
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            <form method="post" action="{% url 'todos:todo_toggle' todo.pk %}" style="margin: 0;">
+                                {% csrf_token %}
+                                <input type="checkbox" class="todo-checkbox" 
+                                       {% if todo.is_completed %}checked{% endif %}
+                                       onchange="this.form.submit()"
+                                       title="Toggle completion">
+                            </form>
+                            <h3 class="todo-title mb-0">{{ todo.title }}</h3>
+                        </div>
+                        
+                        {% if todo.description %}
+                        <p class="todo-description">{{ todo.description|truncatewords:30 }}</p>
+                        {% endif %}
+                        
+                        <div class="todo-meta">
+                            <div class="todo-meta-item">
+                                <span class="priority-badge {{ todo.priority|lower }}">
+                                    <i class="bi bi-flag-fill"></i> {{ todo.get_priority_display }}
+                                </span>
+                            </div>
+                            
+                            {% if todo.due_date %}
+                            <div class="todo-meta-item">
+                                <i class="bi bi-calendar-event"></i>
+                                <span>Due: {{ todo.due_date|date:"M d, Y" }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="todo-meta-item">
+                                {% if todo.is_completed %}
+                                    <span class="status-badge completed">
+                                        <i class="bi bi-check-circle-fill"></i> Completed
+                                    </span>
+                                {% elif todo.is_overdue %}
+                                    <span class="status-badge overdue">
+                                        <i class="bi bi-exclamation-triangle-fill"></i> Overdue
+                                    </span>
+                                {% else %}
+                                    <span class="status-badge pending">
+                                        <i class="bi bi-clock"></i> Pending
+                                    </span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="todo-meta-item text-muted">
+                                <i class="bi bi-clock-history"></i>
+                                <span>{{ todo.created_at|timesince }} ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="todo-actions">
+                    <a href="{% url 'todos:todo_detail' todo.pk %}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-eye"></i> View
+                    </a>
+                    <a href="{% url 'todos:todo_edit' todo.pk %}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-pencil"></i> Edit
+                    </a>
+                    <a href="{% url 'todos:todo_delete' todo.pk %}" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-trash"></i> Delete
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <h3>No TODOs found</h3>
+            <p class="text-muted">
+                {% if filter_status != 'all' or filter_priority != 'all' or search_query %}
+                    No TODOs match your filters. Try adjusting your search criteria.
+                {% else %}
+                    Start by creating your first TODO!
+                {% endif %}
+            </p>
+            <a href="{% url 'todos:todo_create' %}" class="btn btn-primary mt-3">
+                <i class="bi bi-plus-circle"></i> Create Your First TODO
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Smooth scroll to top when page loads
+    window.addEventListener('load', function() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    
+    // Add loading state to buttons
+    document.querySelectorAll('form').forEach(form => {
+        form.addEventListener('submit', function() {
+            const button = this.querySelector('button[type="submit"]');
+            if (button) {
+                button.disabled = true;
+                button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Loading...';
+            }
+        });
+    });
+</script>
+{% endblock %}
+

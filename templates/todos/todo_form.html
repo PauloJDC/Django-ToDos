@@ -1,0 +1,314 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Edit TODO{% else %}Create TODO{% endif %} - TODO App{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .form-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    
+    .form-header i {
+        font-size: 3rem;
+        color: #6366f1;
+        margin-bottom: 1rem;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .form-label i {
+        color: #6366f1;
+    }
+    
+    .form-control, .form-select {
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 0.75rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+    
+    .form-text {
+        color: #64748b;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+    
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 2px solid #e2e8f0;
+    }
+    
+    .form-check {
+        padding: 1rem;
+        background: #f8fafc;
+        border-radius: 8px;
+        border: 2px solid #e2e8f0;
+    }
+    
+    .form-check-input {
+        width: 1.5rem;
+        height: 1.5rem;
+        margin-top: 0;
+        cursor: pointer;
+    }
+    
+    .form-check-label {
+        margin-left: 0.5rem;
+        font-weight: 500;
+        cursor: pointer;
+    }
+    
+    .required-asterisk {
+        color: #ef4444;
+        margin-left: 0.25rem;
+    }
+    
+    .character-count {
+        font-size: 0.75rem;
+        color: #64748b;
+        text-align: right;
+        margin-top: 0.25rem;
+    }
+    
+    @media (max-width: 768px) {
+        .form-actions {
+            flex-direction: column;
+        }
+        
+        .form-actions .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="form-container">
+        <!-- Form Header -->
+        <div class="form-header">
+            <i class="bi bi-{% if is_edit %}pencil-square{% else %}plus-circle{% endif %}"></i>
+            <h1>{% if is_edit %}Edit TODO{% else %}Create New TODO{% endif %}</h1>
+            <p class="text-muted">
+                {% if is_edit %}
+                    Update your TODO details below
+                {% else %}
+                    Fill in the details to create a new TODO
+                {% endif %}
+            </p>
+        </div>
+        
+        <!-- Form -->
+        <form method="post" novalidate>
+            {% csrf_token %}
+            
+            <!-- Title -->
+            <div class="form-group">
+                <label for="id_title" class="form-label">
+                    <i class="bi bi-card-heading"></i>
+                    Title
+                    <span class="required-asterisk">*</span>
+                </label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                    <div class="text-danger mt-2">
+                        {% for error in form.title.errors %}
+                            <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <small class="form-text">
+                    <i class="bi bi-info-circle"></i> Enter a clear, concise title for your TODO
+                </small>
+                <div class="character-count">
+                    <span id="titleCount">0</span>/200 characters
+                </div>
+            </div>
+            
+            <!-- Description -->
+            <div class="form-group">
+                <label for="id_description" class="form-label">
+                    <i class="bi bi-text-paragraph"></i>
+                    Description
+                </label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                    <div class="text-danger mt-2">
+                        {% for error in form.description.errors %}
+                            <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <small class="form-text">
+                    <i class="bi bi-info-circle"></i> Add any additional details or context (optional)
+                </small>
+            </div>
+            
+            <!-- Due Date and Priority in a row -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="id_due_date" class="form-label">
+                            <i class="bi bi-calendar-event"></i>
+                            Due Date
+                        </label>
+                        {{ form.due_date }}
+                        {% if form.due_date.errors %}
+                            <div class="text-danger mt-2">
+                                {% for error in form.due_date.errors %}
+                                    <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <small class="form-text">
+                            <i class="bi bi-info-circle"></i> Set a deadline for this TODO
+                        </small>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="id_priority" class="form-label">
+                            <i class="bi bi-flag-fill"></i>
+                            Priority
+                        </label>
+                        {{ form.priority }}
+                        {% if form.priority.errors %}
+                            <div class="text-danger mt-2">
+                                {% for error in form.priority.errors %}
+                                    <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <small class="form-text">
+                            <i class="bi bi-info-circle"></i> Choose the priority level
+                        </small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Completion Status (only for edit) -->
+            {% if is_edit %}
+            <div class="form-group">
+                <div class="form-check">
+                    {{ form.is_completed }}
+                    <label class="form-check-label" for="id_is_completed">
+                        <i class="bi bi-check-circle"></i>
+                        Mark as completed
+                    </label>
+                    {% if form.is_completed.errors %}
+                        <div class="text-danger mt-2">
+                            {% for error in form.is_completed.errors %}
+                                <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <i class="bi bi-check-circle"></i>
+                    {% if is_edit %}Update TODO{% else %}Create TODO{% endif %}
+                </button>
+                <a href="{% url 'todos:todo_list' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Character counter for title
+    const titleInput = document.getElementById('id_title');
+    const titleCount = document.getElementById('titleCount');
+    
+    function updateTitleCount() {
+        const count = titleInput.value.length;
+        titleCount.textContent = count;
+        
+        if (count > 200) {
+            titleCount.parentElement.style.color = '#ef4444';
+        } else if (count > 180) {
+            titleCount.parentElement.style.color = '#f59e0b';
+        } else {
+            titleCount.parentElement.style.color = '#64748b';
+        }
+    }
+    
+    titleInput.addEventListener('input', updateTitleCount);
+    
+    // Initialize count on page load
+    updateTitleCount();
+    
+    // Set minimum date for due date (today)
+    const dueDateInput = document.getElementById('id_due_date');
+    if (dueDateInput && !dueDateInput.value) {
+        const today = new Date().toISOString().split('T')[0];
+        dueDateInput.setAttribute('min', today);
+    }
+    
+    // Form validation
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        let isValid = true;
+        
+        // Validate title
+        if (titleInput.value.trim().length < 3) {
+            e.preventDefault();
+            isValid = false;
+            alert('Title must be at least 3 characters long.');
+            titleInput.focus();
+            return;
+        }
+        
+        // Show loading state
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+    });
+    
+    // Auto-grow textarea
+    const textarea = document.getElementById('id_description');
+    if (textarea) {
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+        
+        // Trigger on load
+        textarea.dispatchEvent(new Event('input'));
+    }
+</script>
+{% endblock %}
+

@@ -1,0 +1,24 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Database
+db.sqlite3
+
+# Django
+*.pyc
+
+# Django static/media (optional)
+staticfiles/
+media/
+
+# VSCode or other editors
+.vscode/
+.idea/
