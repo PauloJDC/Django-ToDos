@@ -373,6 +373,7 @@ class TodoFormTests(TestCase):
         """Test form is invalid when due date is in the past for new TODOs"""
         form_data = {
             'title': 'Test TODO',
+            'priority': 'MEDIUM',  # Priority is required by form
             'due_date': date.today() - timedelta(days=1)
         }
         form = TodoForm(data=form_data)
